@@ -42,8 +42,8 @@ ALGORITHM = "HS256"
 DB_PATH = os.path.join(os.path.dirname(__file__), "tristone_auth.db")
 
 # Optional admin seed from env
-ENV_ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "nishit.wadhwani@tristone-partners.com").strip().lower()
-ENV_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Nishit@120304")  # plain text only used for initial seed if table empty
+ENV_ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+ENV_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")  # plain text only used for initial seed if table empty
 
 def create_token(email: str) -> str:
     payload = {
@@ -157,7 +157,7 @@ def init_db() -> None:
         cur = conn.execute("SELECT COUNT(1) FROM users WHERE lower(email) = lower(?);", (ENV_ADMIN_EMAIL,))
         admin_exists = cur.fetchone()[0]
         
-        if admin_exists == 0:
+        if admin_exists == 0 and ENV_ADMIN_EMAIL and ENV_ADMIN_PASSWORD:
             try:
                 pw_hash = bcrypt.hashpw(ENV_ADMIN_PASSWORD.encode(), bcrypt.gensalt()).decode()
                 insert_user_dynamic(
@@ -594,7 +594,10 @@ def run_automated_downloader_tab():
     if run_col.button("Run Automated Download", use_container_width=True):
         try:
             import automated_sec_downloader as asd
-            key = "62ff63ea351833fb6ad40b2f4becbf5539a91740ce09544e96b42600de5853c5"
+            key = os.getenv("SEC_API_KEY") or os.getenv("SECAPI_TOKEN") or ""
+            if not key:
+                st.error("SEC_API_KEY is not set. Add it to your environment or Streamlit secrets.")
+                st.stop()
             downloader = asd.AdvancedSECDownloader(key)
             sd = start_date_val.isoformat() if start_date_val else None
             ed = end_date_val.isoformat() if end_date_val else None

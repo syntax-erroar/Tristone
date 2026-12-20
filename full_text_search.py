@@ -20,7 +20,7 @@ API_URL = "https://api.sec-api.io/full-text-search"
 
 
 def get_api_key(cli_key: Optional[str]) -> str:
-    default_key = "62ff63ea351833fb6ad40b2f4becbf5539a91740ce09544e96b42600de5853c5"
+    default_key = ""
     api_key = cli_key or os.getenv("SEC_API_KEY") or os.getenv("SECAPI_TOKEN") or default_key
     if not api_key:
         raise ValueError("Missing API key. Set SEC_API_KEY or use --api-key")
