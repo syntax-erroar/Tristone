@@ -36,7 +36,14 @@ from xbrl_json_to_excel import main as xbrl_main
 st.set_page_config(page_title="SEC Tools", page_icon="📊", layout="wide")
 
 # --- Simple JWT auth gate (email/password) ---
-SECRET_KEY = os.environ.get("APP_SECRET_KEY", "change-this-secret-key")
+SECRET_KEY = os.environ.get("APP_SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    # A missing or guessable key would let anyone forge a login token.
+    st.error(
+        "APP_SECRET_KEY is not set (or is shorter than 32 characters). "
+        "Generate one with `python -c \"import secrets; print(secrets.token_hex(32))\"` and set it in your environment."
+    )
+    st.stop()
 ALGORITHM = "HS256"
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "tristone_auth.db")
